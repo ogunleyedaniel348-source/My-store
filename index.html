@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETIX // Engineered Footwear & Athletic Culture</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk (Display) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#0A0A0C',
+                            dark: '#141418',
+                            card: '#F4F4F6',
+                            volt: '#D4FF00',
+                            crimson: '#FF2E4C',
+                            cobalt: '#2563EB',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(-12deg)' },
+                            '50%': { transform: 'translateY(-16px) rotate(-10deg)' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white text-brand-black antialiased selection:bg-brand-volt selection:text-brand-black overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-brand-black text-white text-xs font-medium py-2 px-4 text-center tracking-wider uppercase">
+        Complimentary Express Shipping on Orders Over $150 &bull; <span class="text-brand-volt">New Drop: AeroPulse X-1</span>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Mobile Hamburger Button -->
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-btn" aria-label="Open Menu" class="p-2.5 rounded-xl text-brand-black hover:bg-neutral-100 focus:outline-none transition">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Brand Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="#" class="flex items-center gap-2 group">
+                        <div class="w-9 h-9 bg-brand-black text-brand-volt rounded-xl flex items-center justify-center font-display font-bold text-xl tracking-tighter group-hover:rotate-6 transition-transform">
+                            K/
+                        </div>
+                        <span class="font-display font-bold text-2xl tracking-tight">KINETIX</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#featured" class="text-sm font-semibold text-neutral-800 hover:text-black transition">Featured</a>
+                    <a href="#catalog" onclick="filterCatalog('All')" class="text-sm font-semibold text-neutral-800 hover:text-black transition">Shop All</a>
+                    <a href="#catalog" onclick="filterCatalog('Running')" class="text-sm font-semibold text-neutral-800 hover:text-black transition">Running</a>
+                    <a href="#catalog" onclick="filterCatalog('Lifestyle')" class="text-sm font-semibold text-neutral-800 hover:text-black transition">Lifestyle</a>
+                    <a href="#catalog" onclick="filterCatalog('Basketball')" class="text-sm font-semibold text-neutral-800 hover:text-black transition">Basketball</a>
+                </nav>
+
+                <!-- Action Icons (Search & Cart) -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <a href="#catalog" aria-label="Explore Catalog" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold transition">
+                        <i class="fa-solid fa-magnifying-glass text-neutral-500"></i>
+                        <span>Search Drops</span>
+                    </a>
+                    <button id="cart-toggle-btn" aria-label="Open Shopping Cart" class="relative p-2.5 sm:px-4 sm:py-2.5 rounded-full bg-brand-black text-white hover:bg-neutral-800 transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-bag-shopping text-sm text-brand-volt"></i>
+                        <span class="hidden sm:inline text-xs font-semibold tracking-wide">BAG</span>
+                        <span id="cart-badge" class="bg-brand-volt text-brand-black text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-neutral-200 px-4 pt-2 pb-6 space-y-2 shadow-xl">
+            <a href="#featured" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold hover:bg-neutral-100">Featured Drop</a>
+            <a href="#catalog" onclick="filterCatalog('All')" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold hover:bg-neutral-100">All Sneakers</a>
+            <a href="#catalog" onclick="filterCatalog('Running')" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold hover:bg-neutral-100">Running</a>
+            <a href="#catalog" onclick="filterCatalog('Lifestyle')" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold hover:bg-neutral-100">Lifestyle</a>
+            <a href="#catalog" onclick="filterCatalog('Basketball')" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold hover:bg-neutral-100">Basketball</a>
+        </div>
+    </header>
+
+    <!-- Hero Showcase Section -->
+    <section id="featured" class="relative bg-brand-black text-white overflow-hidden">
+        <!-- Subtle Background Grid & Glow -->
+        <div id="hero-glow" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[600px] sm:h-[600px] rounded-full opacity-25 blur-3xl transition-colors duration-700 pointer-events-none" style="background-color: #D4FF00;"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                
+                <!-- Left Column: Typography & Controls -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm">
+                        <span id="hero-badge-dot" class="w-2 h-2 rounded-full bg-brand-volt"></span>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-neutral-200">Flagship Release // 2026</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.05]">
+                        AEROPULSE <br class="hidden sm:inline">
+                        <span id="hero-color-title" class="text-brand-volt transition-colors duration-300">VOLT CARBON</span>
+                    </h1>
+
+                    <p class="text-neutral-300 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Engineered with dual-density nitrogen-infused foam and an articulated carbon propulsion plate. Built for explosive energy return from asphalt to arena.
+                    </p>
+
+                    <!-- Interactive Colorway Selector -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Select Colorway:</span>
+                        <div class="flex items-center gap-3" id="hero-swatches">
+                            <button onclick="selectHeroColorway('volt')" data-color="volt" aria-label="Volt Carbon" class="hero-swatch w-10 h-10 rounded-full bg-[#D4FF00] ring-2 ring-offset-2 ring-offset-brand-black ring-white transition-transform hover:scale-110"></button>
+                            <button onclick="selectHeroColorway('crimson')" data-color="crimson" aria-label="Crimson Nitro" class="hero-swatch w-10 h-10 rounded-full bg-[#FF2E4C] opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+                            <button onclick="selectHeroColorway('cobalt')" data-color="cobalt" aria-label="Cobalt Velocity" class="hero-swatch w-10 h-10 rounded-full bg-[#3B82F6] opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+                        </div>
+                    </div>
+
+                    <!-- Price & CTA Buttons -->
+                    <div class="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <button onclick="addHeroToCart()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-brand-volt text-brand-black font-display font-bold text-base tracking-wide hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-3 shadow-lg shadow-brand-volt/20">
+                            <span>ADD TO BAG &mdash; $220</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <a href="#catalog" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm tracking-wide transition text-center">
+                            EXPLORE COLLECTION
+                        </a>
+                    </div>
+
+                    <!-- Tech Specs Mini-Bar -->
+                    <div class="pt-6 grid grid-cols-3 gap-4 border-t border-white/10 max-w-md mx-auto lg:mx-0">
+                        <div>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-white">198g</p>
+                            <p class="text-xs text-neutral-400">Ultra-Light Weight</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-white">8mm</p>
+                            <p class="text-xs text-neutral-400">Heel-to-Toe Drop</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-white">94%</p>
+                            <p class="text-xs text-neutral-400">Energy Return</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Custom SVG Sneaker Showcase -->
+                <div class="lg:col-span-6 flex items-center justify-center relative">
+                    <!-- Giant Watermark Text -->
+                    <span class="absolute font-display font-bold text-[110px] sm:text-[170px] text-white/[0.04] select-none pointer-events-none tracking-tighter">
+                        PULSE
+                    </span>
+
+                    <!-- Floating Sneaker Container -->
+                    <div id="hero-sneaker-stage" class="w-full max-w-lg sm:max-w-xl animate-float transition-transform duration-500 cursor-pointer" onclick="addHeroToCart()" title="Click to add AeroPulse X-1 to bag">
+                        <!-- Custom High-Detail Vector Sneaker Illustration -->
+                        <svg viewBox="0 0 640 360" class="w-full h-auto drop-shadow-[0_28px_32px_rgba(0,0,0,0.75)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Ground Shadow -->
+                            <ellipse cx="320" cy="325" rx="230" ry="18" fill="black" fill-opacity="0.45"/>
+                            
+                            <!-- Outsole Tread -->
+                            <path d="M74 268C74 268 155 288 310 286C465 284 568 265 574 252C579 240 568 232 568 232L78 248C78 248 68 258 74 268Z" fill="#18181B"/>
+                            
+                            <!-- Sculpted Midsole -->
+                            <path d="M68 246C65 232 82 214 115 212C185 208 295 214 415 202C495 194 555 186 574 214C585 230 578 248 564 254C495 278 210 286 84 264C72 262 70 254 68 246Z" fill="#F4F4F6"/>
+                            
+                            <!-- Midsole Accent Pod (Dynamic Color) -->
+                            <path id="svg-sole-accent" d="M135 236C215 238 335 234 435 220C455 217 462 234 442 238C345 254 215 256 132 250C118 249 120 236 135 236Z" fill="#D4FF00" class="transition-colors duration-300"/>
+
+                            <!-- Upper Main Body -->
+                            <path d="M88 222C84 185 110 135 162 115C195 102 225 72 248 62C264 55 280 78 308 86C345 96 392 84 418 76C432 72 444 92 442 115C440 148 485 166 544 184C566 191 572 206 562 215C495 225 225 236 88 222Z" fill="#222228"/>
+
+                            <!-- Breathable Mesh Forefoot Overlay -->
+                            <path d="M365 135C418 148 492 168 545 186C558 191 562 204 548 209C485 215 395 218 335 215L365 135Z" fill="#2E2E36"/>
+
+                            <!-- Dynamic Side Speed Swoosh / Cage (Dynamic Color) -->
+                            <path id="svg-upper-accent" d="M126 196C195 192 295 168 388 112C396 107 408 116 401 126C335 192 222 214 122 210C112 209 115 197 126 196Z" fill="#D4FF00" class="transition-colors duration-300"/>
+
+                            <!-- Heel Counter Stabilizer -->
+                            <path d="M88 222C84 190 98 152 128 132L156 218C125 222 102 223 88 222Z" fill="#121215"/>
+                            
+                            <!-- Heel Pull Tab (Dynamic Color) -->
+                            <path id="svg-tab-accent" d="M148 118L128 94C124 89 131 82 137 86L164 110L148 118Z" fill="#D4FF00" class="transition-colors duration-300"/>
+
+                            <!-- Collar Lining -->
+                            <path d="M244 65C262 86 305 104 358 98C392 94 416 82 426 76C414 89 385 109 342 112C294 115 256 96 238 72L244 65Z" fill="#0A0A0C"/>
+
+                            <!-- Laces -->
+                            <g stroke="#F4F4F6" stroke-width="6" stroke-linecap="round">
+                                <line x1="342" y1="112" x2="365" y2="104"/>
+                                <line x1="366" y1="126" x2="390" y2="117"/>
+                                <line x1="392" y1="140" x2="416" y2="131"/>
+                                <line x1="418" y1="154" x2="442" y2="145"/>
+                            </g>
+
+                            <!-- Tech Branding Lines -->
+                            <text x="172" y="251" fill="#0A0A0C" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="11" letter-spacing="2">NITRO-CARBON // X1</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kinetic Ticker Marquee -->
+        <div class="bg-brand-volt text-brand-black py-3 border-y border-brand-black overflow-hidden">
+            <div class="flex whitespace-nowrap animate-marquee font-display font-bold text-sm uppercase tracking-widest">
+                <span class="mx-6">NITROGEN-INFUSED CUSHIONING</span> &bull;
+                <span class="mx-6">CARBON PROPULSION PLATE</span> &bull;
+                <span class="mx-6">ENGINEERED FLY-MESH</span> &bull;
+                <span class="mx-6">30-DAY WEAR TEST GUARANTEE</span> &bull;
+                <span class="mx-6">FREE EXPRESS DELIVERY</span> &bull;
+                <span class="mx-6">NITROGEN-INFUSED CUSHIONING</span> &bull;
+                <span class="mx-6">CARBON PROPULSION PLATE</span> &bull;
+                <span class="mx-6">ENGINEERED FLY-MESH</span> &bull;
+                <span class="mx-6">30-DAY WEAR TEST GUARANTEE</span> &bull;
+                <span class="mx-6">FREE EXPRESS DELIVERY</span> &bull;
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Catalog Section -->
+    <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        
+        <!-- Section Header & Filter Tabs -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-neutral-400">Current Lineup</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight mt-1">ENGINEERED SILHOUETTES</h2>
+            </div>
+
+            <!-- Interactive Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2" id="category-filters">
+                <button onclick="filterCatalog('All')" data-filter="All" class="filter-btn active px-5 py-2.5 rounded-full text-sm font-semibold bg-brand-black text-white transition shadow-sm">
+                    All Drops
+                </button>
+                <button onclick="filterCatalog('Running')" data-filter="Running" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition">
+                    Running
+                </button>
+                <button onclick="filterCatalog('Lifestyle')" data-filter="Lifestyle" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition">
+                    Lifestyle
+                </button>
+                <button onclick="filterCatalog('Basketball')" data-filter="Basketball" class="filter-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition">
+                    Basketball
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & Sort Utility Bar -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-neutral-200">
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 text-sm"></i>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Search by model or tech (e.g., Carbon, Court)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-100 border border-transparent focus:border-brand-black focus:bg-white text-sm outline-none transition">
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+                <span id="product-count" class="text-xs font-medium text-neutral-500">Showing 8 models</span>
+                <select id="sort-select" onchange="handleSort(this.value)" aria-label="Sort sneakers" class="px-4 py-2.5 rounded-xl bg-neutral-100 text-sm font-semibold text-neutral-800 outline-none cursor-pointer hover:bg-neutral-200 transition">
+                    <option value="featured">Sort: Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Responsive Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <!-- Product cards injected dynamically via JavaScript -->
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="empty-state" class="hidden py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-neutral-100 flex items-center justify-center mx-auto mb-4 text-neutral-400 text-2xl">
+                <i class="fa-solid fa-shoe-prints"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl">No sneakers match your filter</h3>
+            <p class="text-neutral-500 text-sm mt-1 mb-6">Try resetting your category filter or search term.</p>
+            <button onclick="resetFilters()" class="px-6 py-3 rounded-xl bg-brand-black text-white text-sm font-semibold hover:bg-neutral-800 transition">
+                Reset All Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Value Props Banner -->
+    <section class="bg-neutral-100 border-y border-neutral-200 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="flex items-start gap-4 p-6 rounded-2xl bg-white shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-brand-black text-brand-volt flex items-center justify-center flex-shrink-0 text-lg">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Same-Day Dispatch</h3>
+                        <p class="text-sm text-neutral-600 mt-1">Orders placed before 2 PM ship same day with live GPS tracking.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 p-6 rounded-2xl bg-white shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-brand-black text-brand-volt flex items-center justify-center flex-shrink-0 text-lg">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">30-Day Road & Court Trial</h3>
+                        <p class="text-sm text-neutral-600 mt-1">Test them on your daily run. Not feeling the bounce? Return free.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 p-6 rounded-2xl bg-white shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-brand-black text-brand-volt flex items-center justify-center flex-shrink-0 text-lg">
+                        <i class="fa-solid fa-recycle"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Closed-Loop Midsoles</h3>
+                        <p class="text-sm text-neutral-600 mt-1">Crafted with 45% recycled aerospace polymers and zero-waste knit.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Responsive Footer -->
+    <footer class="bg-brand-black text-white pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+                <!-- Brand Column -->
+                <div class="lg:col-span-4 space-y-4">
+                    <a href="#" class="flex items-center gap-2">
+                        <div class="w-9 h-9 bg-brand-volt text-brand-black rounded-xl flex items-center justify-center font-display font-bold text-xl">
+                            K/
+                        </div>
+                        <span class="font-display font-bold text-2xl tracking-tight">KINETIX</span>
+                    </a>
+                    <p class="text-neutral-400 text-sm leading-relaxed max-w-sm">
+                        Pushing the boundaries of biomechanics and street-ready design. Engineered in our Tokyo &amp; Portland labs for athletes who never stand still.
+                    </p>
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full bg-white/10 hover:bg-brand-volt hover:text-brand-black flex items-center justify-center transition">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" aria-label="X Twitter" class="w-10 h-10 rounded-full bg-white/10 hover:bg-brand-volt hover:text-brand-black flex items-center justify-center transition">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+                        <a href="#" aria-label="TikTok" class="w-10 h-10 rounded-full bg-white/10 hover:bg-brand-volt hover:text-brand-black flex items-center justify-center transition">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="#" aria-label="YouTube" class="w-10 h-10 rounded-full bg-white/10 hover:bg-brand-volt hover:text-brand-black flex items-center justify-center transition">
+                            <i class="fa-brands fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Navigation Columns -->
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Footwear</h4>
+                    <ul class="space-y-2.5 text-sm text-neutral-400">
+                        <li><a href="#catalog" onclick="filterCatalog('Running')" class="hover:text-brand-volt transition">Road Running</a></li>
+                        <li><a href="#catalog" onclick="filterCatalog('Basketball')" class="hover:text-brand-volt transition">Court &amp; Hoops</a></li>
+                        <li><a href="#catalog" onclick="filterCatalog('Lifestyle')" class="hover:text-brand-volt transition">Daily Lifestyle</a></li>
+                        <li><a href="#featured" class="hover:text-brand-volt transition">Limited Drops</a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Support</h4>
+                    <ul class="space-y-2.5 text-sm text-neutral-400">
+                        <li><a href="#catalog" class="hover:text-brand-volt transition">Size &amp; Fit Guide</a></li>
+                        <li><a href="#catalog" class="hover:text-brand-volt transition">Order Tracking</a></li>
+                        <li><a href="#catalog" class="hover:text-brand-volt transition">Returns &amp; Exchanges</a></li>
+                        <li><a href="#catalog" class="hover:text-brand-volt transition">Warranty</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter Column -->
+                <div class="lg:col-span-4 space-y-4">
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Unlock Early Drop Access</h4>
+                    <p class="text-sm text-neutral-400">Join 120,000+ runners and collectors. Get 15% off your first pair and priority access to numbered releases.</p>
+                    <form onsubmit="handleNewsletter(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="email" required placeholder="Enter your email" class="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-white placeholder-neutral-400 text-sm focus:border-brand-volt outline-none">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-brand-volt text-brand-black font-display font-bold text-sm hover:brightness-110 transition">
+                            JOIN
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+                <p>&copy; 2026 KINETIX Athletics Inc. All rights reserved.</p>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="hover:text-neutral-300 transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-neutral-300 transition">Terms of Service</a>
+                    <a href="#" class="hover:text-neutral-300 transition">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Quick-View & Size Selector Modal -->
+    <div id="quickview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl relative animate-[fadeIn_0.2s_ease-out] max-h-[92vh] flex flex-col md:flex-row">
+            <!-- Close Button -->
+            <button onclick="closeQuickView()" aria-label="Close Modal" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-brand-black transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <!-- Left Visual Panel -->
+            <div id="qv-visual-bg" class="md:w-1/2 bg-brand-card p-8 flex flex-col items-center justify-center relative min-h-[240px]">
+                <span id="qv-badge" class="absolute top-5 left-5 px-3 py-1 rounded-full bg-brand-black text-brand-volt text-xs font-bold uppercase tracking-wider">NEW</span>
+                <div id="qv-svg-container" class="w-full max-w-[280px] transform -rotate-6 transition-transform duration-300 hover:rotate-0">
+                    <!-- Dynamic SVG Sneaker injected here -->
+                </div>
+            </div>
+
+            <!-- Right Details & Size Selector -->
+            <div class="md:w-1/2 p-6 sm:p-8 overflow-y-auto flex flex-col justify-between space-y-6">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-400">
+                        <span id="qv-category">Running</span>
+                        <span>&bull;</span>
+                        <span class="text-amber-500"><i class="fa-solid fa-star"></i> <span id="qv-rating">4.9</span></span>
+                    </div>
+                    <h3 id="qv-title" class="font-display font-bold text-2xl sm:text-3xl mt-1">AeroPulse X-1</h3>
+                    <p id="qv-price" class="font-display font-bold text-2xl text-brand-black mt-2">$220</p>
+                    <p id="qv-desc" class="text-sm text-neutral-600 mt-3 leading-relaxed">
+                        Engineered for high-tempo road miles with responsive nitrogen foam and breathable knit upper.
+                    </p>
+
+                    <!-- Size Selector Grid -->
+                    <div class="mt-6">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-neutral-700">Select Size (US Men's)</span>
+                            <span class="text-xs text-neutral-400">True to size</span>
+                        </div>
+                        <div id="qv-size-grid" class="grid grid-cols-4 gap-2">
+                            <!-- Sizes injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add to Bag Action -->
+                <button id="qv-add-btn" onclick="confirmQuickViewAdd()" class="w-full py-4 rounded-2xl bg-brand-black text-white hover:bg-neutral-800 font-display font-bold text-sm tracking-wider uppercase transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-bag-shopping text-brand-volt"></i>
+                    <span>Add to Bag</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-Out Shopping Cart Drawer -->
+    <div id="cart-backdrop" onclick="closeCart()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-6 py-5 border-b border-neutral-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bag-shopping text-lg"></i>
+                <h3 class="font-display font-bold text-xl">YOUR BAG</h3>
+                <span id="drawer-count-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600">0 items</span>
+            </div>
+            <button onclick="closeCart()" aria-label="Close Cart" class="w-9 h-9 rounded-full hover:bg-neutral-100 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Free Shipping Progress Bar -->
+        <div class="px-6 py-3 bg-neutral-50 border-b border-neutral-200">
+            <p id="shipping-msg" class="text-xs font-semibold text-neutral-700 mb-1.5">Add $150 more for FREE Express Shipping!</p>
+            <div class="w-full h-1.5 bg-neutral-200 rounded-full overflow-hidden">
+                <div id="shipping-bar" class="h-full bg-brand-black transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items Scroll Area -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Cart items rendered dynamically -->
+        </div>
+
+        <!-- Cart Footer / Summary -->
+        <div id="cart-footer" class="p-6 border-t border-neutral-200 bg-neutral-50 space-y-4 hidden">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-neutral-600">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal" class="font-semibold text-brand-black">$0.00</span>
+                </div>
+                <div class="flex justify-between text-neutral-600">
+                    <span>Estimated Shipping</span>
+                    <span id="cart-shipping" class="font-semibold text-brand-black">$15.00</span>
+                </div>
+                <div class="flex justify-between text-base font-display font-bold text-brand-black pt-2 border-t border-neutral-200">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+            </div>
+            <button onclick="handleCheckout()" class="w-full py-4 rounded-2xl bg-brand-black text-brand-volt hover:bg-neutral-800 font-display font-bold text-sm uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-lg">
+                <span>Proceed to Checkout</span>
+                <i class="fa-solid fa-lock text-xs"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. PRODUCT DATA & SVG GENERATOR
+        // ==========================================
+        const PRODUCTS = [
+            {
+                id: 'kx-01',
+                name: 'AeroPulse X-1',
+                subtitle: 'Carbon Road Racer',
+                category: 'Running',
+                price: 220,
+                rating: 4.9,
+                badge: 'BESTSELLER',
+                accent: '#D4FF00',
+                upper: '#1E1E24',
+                sole: '#F4F4F6',
+                sizes: ['7.5', '8', '8.5', '9', '9.5', '10', '10.5', '11', '12'],
+                description: 'Our flagship marathon super-shoe. Features a full-length spooned carbon fiber plate sandwiched between dual layers of nitrogen-infused supercritical foam.'
+            },
+            {
+                id: 'kx-02',
+                name: 'SkyVault Pro High',
+                subtitle: 'Explosive Court Control',
+                category: 'Basketball',
+                price: 195,
+                rating: 4.8,
+                badge: 'PRO EDITION',
+                accent: '#FF2E4C',
+                upper: '#141418',
+                sole: '#FFFFFF',
+                sizes: ['8', '8.5', '9', '9.5', '10', '10.5', '11', '11.5', '12', '13'],
+                description: 'Built for above-the-rim playmakers. Lateral TPU containment walls lock your footbed during hard euro-steps while radial traction grips dusty hardwood.'
+            },
+            {
+                id: 'kx-03',
+                name: 'MetroGlide 90',
+                subtitle: 'Sculpted Street Runner',
+                category: 'Lifestyle',
+                price: 155,
+                rating: 4.7,
+                badge: 'NEW DROP',
+                accent: '#3B82F6',
+                upper: '#E4E4E7',
+                sole: '#18181B',
+                sizes: ['7', '7.5', '8', '8.5', '9', '9.5', '10', '10.5', '11'],
+                description: '90s archival running DNA reimagined for all-day urban exploration. Layered suede overlays meet plush cloud-core cushioning.'
+            },
+            {
+                id: 'kx-04',
+                name: 'Stratos Tempo V2',
+                subtitle: 'Daily Speed Trainer',
+                category: 'Running',
+                price: 165,
+                rating: 4.8,
+                badge: null,
+                accent: '#10B981',
+                upper: '#1F2937',
+                sole: '#F9FAFB',
+                sizes: ['7.5', '8', '8.5', '9', '9.5', '10', '11'],
+                description: 'Durable enough for 500+ training miles, snappy enough for interval track sessions. Engineered monofilament mesh maximizes airflow.'
+            },
+            {
+                id: 'kx-05',
+                name: 'Apex Rim Low',
+                subtitle: 'Agile Guard Silhouette',
+                category: 'Basketball',
+                price: 175,
+                rating: 4.9,
+                badge: 'LIMITED',
+                accent: '#F59E0B',
+                upper: '#18181B',
+                sole: '#F4F4F6',
+                sizes: ['8', '8.5', '9', '9.5', '10', '10.5', '11', '12'],
+                description: 'Low-to-the-ground court feel with a dual-pod forefoot zoom unit for instantaneous first-step acceleration and razor-sharp cuts.'
+            },
+            {
+                id: 'kx-06',
+                name: 'Nomad Knit Slip',
+                subtitle: 'Zero-Gravity Comfort',
+                category: 'Lifestyle',
+                price: 135,
+                rating: 4.6,
+                badge: null,
+                accent: '#8B5CF6',
+                upper: '#27272A',
+                sole: '#E4E4E7',
+                sizes: ['7', '8', '8.5', '9', '9.5', '10', '10.5', '11', '12'],
+                description: 'Sock-like 3D adaptive knit upper slips on effortlessly. Ideal for recovery days, airport sprints, and minimalist daily styling.'
+            },
+            {
+                id: 'kx-07',
+                name: 'TerraFlux Trail GTX',
+                subtitle: 'All-Weather Grip',
+                category: 'Running',
+                price: 210,
+                rating: 4.9,
+                badge: 'WATERPROOF',
+                accent: '#EA580C',
+                upper: '#292524',
+                sole: '#1C1917',
+                sizes: ['8', '8.5', '9', '9.5', '10', '10.5', '11'],
+                description: 'Equipped with 5mm multi-directional lugs and a breathable waterproof membrane to conquer technical ridges and wet city streets.'
+            },
+            {
+                id: 'kx-08',
+                name: 'Monolith Court Luxe',
+                subtitle: 'Premium Leather Low',
+                category: 'Lifestyle',
+                price: 180,
+                rating: 4.8,
+                badge: 'ESSENTIAL',
+                accent: '#D4FF00',
+                upper: '#F4F4F5',
+                sole: '#D4D4D8',
+                sizes: ['7', '7.5', '8', '8.5', '9', '9.5', '10', '10.5', '11', '12'],
+                description: 'Full-grain tumbled leather upper paired with a vintage cupsole and hidden modern memory-foam insole for effortless versatility.'
+            }
+        ];
+
+        // Hero Colorway Config
+        const HERO_COLORWAYS = {
+            volt: {
+                name: 'VOLT CARBON',
+                hex: '#D4FF00',
+                textClass: 'text-brand-volt',
+                price: 220
+            },
+            crimson: {
+                name: 'CRIMSON NITRO',
+                hex: '#FF2E4C',
+                textClass: 'text-brand-crimson',
+                price: 220
+            },
+            cobalt: {
+                name: 'COBALT VELOCITY',
+                hex: '#3B82F6',
+                textClass: 'text-blue-400',
+                price: 220
+            }
+        };
+
+        // Helper to generate crisp bespoke SVG illustrations for every sneaker card
+        function generateSneakerSVG(upperColor, accentColor, soleColor) {
+            return `
+                <svg viewBox="0 0 400 220" class="w-full h-auto drop-shadow-md" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="200" cy="198" rx="145" ry="10" fill="black" fill-opacity="0.12"/>
+                    <!-- Outsole -->
+                    <path d="M45 165C45 165 98 178 195 176C292 174 355 162 358 154C361 146 355 142 355 142L48 152C48 152 42 158 45 165Z" fill="#18181B"/>
+                    <!-- Midsole -->
+                    <path d="M42 150C40 142 52 130 72 129C116 126 185 130 260 122C310 117 348 112 359 130C366 140 361 151 352 155C309 170 132 175 52 162C45 160 43 155 42 150Z" fill="${soleColor}" stroke="#D4D4D8" stroke-width="1"/>
+                    <!-- Midsole Accent Pod -->
+                    <path d="M84 144C135 146 210 143 272 134C284 132 288 143 276 146C215 156 135 157 82 153C74 152 75 144 84 144Z" fill="${accentColor}"/>
+                    <!-- Upper -->
+                    <path d="M55 136C52 112 69 81 101 69C122 61 141 42 155 36C165 32 175 46 192 51C215 57 245 50 261 45C270 42 277 55 276 69C275 90 303 101 340 112C354 116 358 126 351 131C309 138 141 144 55 136Z" fill="${upperColor}"/>
+                    <!-- Side Vector Swoosh -->
+                    <path d="M78 120C122 117 185 102 242 67C247 64 255 70 250 76C209 117 138 131 76 128C70 128 72 120 78 120Z" fill="${accentColor}"/>
+                    <!-- Laces -->
+                    <g stroke="${accentColor}" stroke-width="4" stroke-linecap="round">
+                        <line x1="214" y1="68" x2="228" y2="63"/>
+                        <line x1="230" y1="77" x2="244" y2="72"/>
+                        <line x1="246" y1="86" x2="260" y2="81"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let state = {
+            selectedCategory: 'All',
+            searchQuery: '',
+            sortBy: 'featured',
+            heroColorway: 'volt',
+            cart: [],
+            quickViewProduct: null,
+            quickViewSize: '9.5'
+        };
+
+        // ==========================================
+        // 3. HERO INTERACTIVITY
+        // ==========================================
+        function selectHeroColorway(colorKey) {
+            const config = HERO_COLORWAYS[colorKey];
+            if (!config) return;
+
+            state.heroColorway = colorKey;
+
+            // Update Hero Text & Glow
+            const titleEl = document.getElementById('hero-color-title');
+            titleEl.textContent = config.name;
+            titleEl.style.color = config.hex;
+
+            document.getElementById('hero-glow').style.backgroundColor = config.hex;
+            document.getElementById('hero-badge-dot').style.backgroundColor = config.hex;
+
+            // Update Inline SVG Accents
+            document.getElementById('svg-sole-accent').setAttribute('fill', config.hex);
+            document.getElementById('svg-upper-accent').setAttribute('fill', config.hex);
+            document.getElementById('svg-tab-accent').setAttribute('fill', config.hex);
+
+            // Update Swatch Ring Indicators
+            document.querySelectorAll('.hero-swatch').forEach(btn => {
+                if (btn.dataset.color === colorKey) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-offset-brand-black', 'ring-white', 'opacity-100');
+                    btn.classList.remove('opacity-75');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-offset-brand-black', 'ring-white', 'opacity-100');
+                    btn.classList.add('opacity-75');
+                }
+            });
+        }
+
+        function addHeroToCart() {
+            const heroProd = PRODUCTS[0];
+            const cw = HERO_COLORWAYS[state.heroColorway];
+            addToCart({
+                id: `${heroProd.id}-${state.heroColorway}`,
+                name: `${heroProd.name} (${cw.name})`,
+                price: heroProd.price,
+                size: '10',
+                accent: cw.hex,
+                upper: heroProd.upper,
+                sole: heroProd.sole
+            });
+        }
+
+        // ==========================================
+        // 4. CATALOG FILTERING, SEARCH & RENDERING
+        // ==========================================
+        function filterCatalog(category) {
+            state.selectedCategory = category;
+
+            // Update active pill styling
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn active px-5 py-2.5 rounded-full text-sm font-semibold bg-brand-black text-white transition shadow-sm';
+                } else {
+                    btn.className = 'filter-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition';
+                }
+            });
+
+            renderCatalog();
+        }
+
+        function handleSearch(query) {
+            state.searchQuery = query.trim().toLowerCase();
+            renderCatalog();
+        }
+
+        function handleSort(sortType) {
+            state.sortBy = sortType;
+            renderCatalog();
+        }
+
+        function resetFilters() {
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            state.sortBy = 'featured';
+            document.getElementById('search-input').value = '';
+            document.getElementById('sort-select').value = 'featured';
+            filterCatalog('All');
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('product-count');
+
+            // Filter products
+            let filtered = PRODUCTS.filter(p => {
+                const matchesCat = state.selectedCategory === 'All' || p.category === state.selectedCategory;
+                const matchesSearch = !state.searchQuery ||
+                    p.name.toLowerCase().includes(state.searchQuery) ||
+                    p.subtitle.toLowerCase().includes(state.searchQuery) ||
+                    p.category.toLowerCase().includes(state.searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            // Sort products
+            if (state.sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            }
+
+            countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'model' : 'models'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => `
+                <article class="group bg-brand-card rounded-3xl p-5 flex flex-col justify-between border border-transparent hover:border-neutral-300 hover:bg-white hover:shadow-xl transition-all duration-300">
+                    <div>
+                        <!-- Card Top Row: Badge & Quick View Trigger -->
+                        <div class="flex items-center justify-between mb-2">
+                            ${product.badge 
+                                ? `<span class="px-3 py-1 rounded-full bg-brand-black text-brand-volt text-[11px] font-bold tracking-wider uppercase">${product.badge}</span>`
+                                : `<span class="px-3 py-1 rounded-full bg-neutral-200/70 text-neutral-600 text-[11px] font-semibold uppercase">${product.category}</span>`
+                            }
+                            <button onclick="openQuickView('${product.id}')" aria-label="Quick View ${product.name}" class="w-9 h-9 rounded-full bg-white text-brand-black shadow-xs hover:bg-brand-black hover:text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-expand text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Sneaker Visual Stage -->
+                        <div onclick="openQuickView('${product.id}')" class="py-6 px-2 cursor-pointer transform group-hover:-translate-y-2 group-hover:-rotate-3 transition-transform duration-300">
+                            ${generateSneakerSVG(product.upper, product.accent, product.sole)}
+                        </div>
+                    </div>
+
+                    <!-- Card Details & Action -->
+                    <div class="pt-2">
+                        <div class="flex items-center justify-between text-xs text-neutral-500 mb-1">
+                            <span>${product.subtitle}</span>
+                            <span class="font-semibold text-neutral-700"><i class="fa-solid fa-star text-amber-400 mr-1"></i>${product.rating}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 onclick="openQuickView('${product.id}')" class="font-display font-bold text-lg text-brand-black cursor-pointer hover:underline">
+                                ${product.name}
+                            </h3>
+                            <span class="font-display font-bold text-lg text-brand-black">$${product.price}</span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-4 grid grid-cols-5 gap-2">
+                            <button onclick="openQuickView('${product.id}')" class="col-span-2 py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-brand-black text-xs font-bold text-brand-black transition">
+                                Sizes
+                            </button>
+                            <button onclick="quickAddDefault('${product.id}')" class="col-span-3 py-2.5 rounded-xl bg-brand-black hover:bg-neutral-800 text-white text-xs font-bold tracking-wide transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-plus text-brand-volt text-[10px]"></i>
+                                <span>Quick Add</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // ==========================================
+        // 5. QUICK-VIEW MODAL & SIZE SELECTOR
+        // ==========================================
+        function openQuickView(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            state.quickViewProduct = product;
+            state.quickViewSize = product.sizes.includes('9.5') ? '9.5' : product.sizes[0];
+
+            document.getElementById('qv-category').textContent = product.category;
+            document.getElementById('qv-rating').textContent = product.rating;
+            document.getElementById('qv-title').textContent = product.name;
+            document.getElementById('qv-price').textContent = `$${product.price}`;
+            document.getElementById('qv-desc').textContent = product.description;
+
+            const badgeEl = document.getElementById('qv-badge');
+            if (product.badge) {
+                badgeEl.textContent = product.badge;
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+
+            document.getElementById('qv-svg-container').innerHTML = generateSneakerSVG(product.upper, product.accent, product.sole);
+            renderQuickViewSizes();
+
+            const modal = document.getElementById('quickview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderQuickViewSizes() {
+            const grid = document.getElementById('qv-size-grid');
+            const sizes = state.quickViewProduct.sizes;
+
+            grid.innerHTML = sizes.map(size => {
+                const isSelected = size === state.quickViewSize;
+                return `
+                    <button type="button" onclick="selectQuickViewSize('${size}')" 
+                        class="py-2.5 rounded-xl text-xs font-bold border transition ${
+                            isSelected 
+                            ? 'bg-brand-black text-brand-volt border-brand-black shadow-sm' 
+                            : 'bg-white text-brand-black border-neutral-200 hover:border-brand-black'
+                        }">
+                        US ${size}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectQuickViewSize(size) {
+            state.quickViewSize = size;
+            renderQuickViewSizes();
+        }
+
+        function closeQuickView() {
+            const modal = document.getElementById('quickview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmQuickViewAdd() {
+            const p = state.quickViewProduct;
+            if (!p) return;
+
+            addToCart({
+                id: p.id,
+                name: p.name,
+                price: p.price,
+                size: state.quickViewSize,
+                accent: p.accent,
+                upper: p.upper,
+                sole: p.sole
+            });
+            closeQuickView();
+        }
+
+        function quickAddDefault(productId) {
+            const p = PRODUCTS.find(item => item.id === productId);
+            if (!p) return;
+            addToCart({
+                id: p.id,
+                name: p.name,
+                price: p.price,
+                size: '9.5',
+                accent: p.accent,
+                upper: p.upper,
+                sole: p.sole
+            });
+        }
+
+        // ==========================================
+        // 6. SHOPPING CART DRAWER & CALCULATIONS
+        // ==========================================
+        function addToCart(item) {
+            const cartKey = `${item.id}-${item.size}`;
+            const existing = state.cart.find(c => c.cartKey === cartKey);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({
+                    ...item,
+                    cartKey,
+                    qty: 1
+                });
+            }
+
+            updateCartUI();
+            showToast(`Added ${item.name} (US ${item.size}) to bag`);
+        }
+
+        function updateItemQty(cartKey, delta) {
+            const index = state.cart.findIndex(c => c.cartKey === cartKey);
+            if (index === -1) return;
+
+            state.cart[index].qty += delta;
+            if (state.cart[index].qty <= 0) {
+                state.cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeCartItem(cartKey) {
+            state.cart = state.cart.filter(c => c.cartKey !== cartKey);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const freeShippingThreshold = 150;
+            const shippingCost = subtotal === 0 ? 0 : (subtotal >= freeShippingThreshold ? 0 : 15);
+            const grandTotal = subtotal + shippingCost;
+
+            // Update Badges & Labels
+            document.getElementById('cart-badge').textContent = totalItems;
+            document.getElementById('drawer-count-label').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+
+            // Free Shipping Progress Bar
+            const shippingMsg = document.getElementById('shipping-msg');
+            const shippingBar = document.getElementById('shipping-bar');
+            const progressPct = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+            shippingBar.style.width = `${progressPct}%`;
+
+            if (subtotal >= freeShippingThreshold) {
+                shippingMsg.innerHTML = `<span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>You unlocked FREE Express Shipping!</span>`;
+                shippingBar.classList.replace('bg-brand-black', 'bg-emerald-500');
+            } else {
+                const remaining = freeShippingThreshold - subtotal;
+                shippingMsg.textContent = `Add $${remaining.toFixed(0)} more for FREE Express Shipping!`;
+                shippingBar.classList.replace('bg-emerald-500', 'bg-brand-black');
+            }
+
+            // Render Cart Items
+            const container = document.getElementById('cart-items-container');
+            const footer = document.getElementById('cart-footer');
+
+            if (state.cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 text-2xl mb-4">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <h4 class="font-display font-bold text-lg">Your bag is empty</h4>
+                        <p class="text-sm text-neutral-500 mt-1 mb-6 max-w-xs">Looks like you haven't laced up any pairs yet. Explore our latest drops.</p>
+                        <button onclick="closeCart()" class="px-6 py-3 rounded-xl bg-brand-black text-white text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition">
+                            Start Shopping
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = state.cart.map(item => `
+                <div class="flex gap-4 p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80">
+                    <div class="w-24 h-20 rounded-xl bg-white p-2 flex items-center justify-center flex-shrink-0 border border-neutral-100">
+                        ${generateSneakerSVG(item.upper, item.accent, item.sole)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-display font-bold text-sm text-brand-black truncate">${item.name}</h4>
+                            <button onclick="removeCartItem('${item.cartKey}')" aria-label="Remove item" class="text-neutral-400 hover:text-brand-crimson transition text-xs p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-neutral-500 mt-0.5">Size: US ${item.size}</p>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="inline-flex items-center rounded-lg bg-white border border-neutral-200">
+                                <button onclick="updateItemQty('${item.cartKey}', -1)" aria-label="Decrease quantity" class="w-7 h-7 flex items-center justify-center text-xs font-bold hover:bg-neutral-100 rounded-l-lg transition">-</button>
+                                <span class="px-2.5 text-xs font-bold">${item.qty}</span>
+                                <button onclick="updateItemQty('${item.cartKey}', 1)" aria-label="Increase quantity" class="w-7 h-7 flex items-center justify-center text-xs font-bold hover:bg-neutral-100 rounded-r-lg transition">+</button>
+                            </div>
+                            <span class="font-display font-bold text-sm">$${(item.price * item.qty).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update Totals
+            document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('cart-shipping').textContent = shippingCost === 0 ? 'FREE' : `$${shippingCost.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `$${grandTotal.toFixed(2)}`;
+        }
+
+        function openCart() {
+            document.getElementById('cart-backdrop').classList.remove('hidden');
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+        }
+
+        function closeCart() {
+            document.getElementById('cart-backdrop').classList.add('hidden');
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+        }
+
+        function handleCheckout() {
+            state.cart = [];
+            updateCartUI();
+            closeCart();
+            showToast('Order confirmed! Express dispatch initiated.');
+        }
+
+        function handleNewsletter(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Welcome to KINETIX! Check your inbox for 15% off.');
+        }
+
+        // ==========================================
+        // 7. CUSTOM TOAST NOTIFICATIONS & DRAWERS
+        // ==========================================
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-brand-black text-white text-xs font-semibold shadow-2xl border border-white/10 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-brand-volt flex-shrink-0"></span>
+                <span>${message}</span>
+                <button onclick="openCart()" class="ml-2 text-brand-volt underline hover:no-underline">View Bag</button>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==========================================
+        // 8. INITIALIZATION & EVENT LISTENERS
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCatalog();
+            updateCartUI();
+
+            // Cart Toggle
+            document.getElementById('cart-toggle-btn').addEventListener('click', openCart);
+
+            // Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Close mobile menu when clicking a link
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // Close modals on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeQuickView();
+                    closeCart();
+                }
+            });
+
+            // Close QuickView when clicking backdrop
+            document.getElementById('quickview-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'quickview-modal') {
+                    closeQuickView();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
